@@ -22,6 +22,7 @@ const loginForm = document.getElementById('login-form');
 const studentIdInput = document.getElementById('student-id-input');
 
 const dashboardView = document.getElementById('dashboard-view');
+const statUniqueEl = document.getElementById('stat-unique');
 const statTotalEl = document.getElementById('stat-total');
 const statCorrectEl = document.getElementById('stat-correct');
 const statWrongEl = document.getElementById('stat-wrong');
@@ -88,6 +89,7 @@ function loadProfile(studentId) {
     totalCorrect: 0,
     totalWrong: 0,
     wrongIds: [],
+    answeredIds: [],
   };
 }
 
@@ -117,7 +119,9 @@ function loginStudent(studentId) {
 }
 
 function renderDashboard() {
-  const { totalAnswered, totalCorrect, totalWrong, wrongIds } = currentProfile;
+  const { totalAnswered, totalCorrect, totalWrong, wrongIds, answeredIds = [] } = currentProfile;
+  const totalBank = allQuestions.length || 281;
+  statUniqueEl.textContent = `${answeredIds.length} / ${totalBank}`;
   statTotalEl.textContent = totalAnswered;
   statCorrectEl.textContent = totalCorrect;
   statWrongEl.textContent = totalWrong;
@@ -224,6 +228,12 @@ function handleAnswer(selectedKey) {
 
   // Update profile stats
   currentProfile.totalAnswered += 1;
+  if (!Array.isArray(currentProfile.answeredIds)) {
+    currentProfile.answeredIds = [];
+  }
+  if (!currentProfile.answeredIds.includes(q.id)) {
+    currentProfile.answeredIds.push(q.id);
+  }
   if (isCorrect) {
     currentProfile.totalCorrect += 1;
     sessionCorrect += 1;
@@ -291,7 +301,7 @@ startWrongBtn.addEventListener('click', () => startQuiz('wrong'));
 
 resetRecordBtn.addEventListener('click', () => {
   if (confirm(`確定要清除學號「${currentStudentId}」的所有作答紀錄與錯題本嗎？`)) {
-    currentProfile = { totalAnswered: 0, totalCorrect: 0, totalWrong: 0, wrongIds: [] };
+    currentProfile = { totalAnswered: 0, totalCorrect: 0, totalWrong: 0, wrongIds: [], answeredIds: [] };
     saveProfile();
     renderDashboard();
   }
