@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數應刷題系統</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="brand">
+        <h1>數應刷題系統</h1>
+        <span class="badge">共 281 題</span>
+      </div>
+      <div id="student-bar" class="student-bar hidden">
+        <span class="student-badge">學號：<strong id="current-student-id"></strong></span>
+        <button id="switch-student-btn" class="btn btn-ghost btn-sm">切換學號</button>
+      </div>
+    </header>
+
+    <!-- 1. 學號登入畫面 -->
+    <section id="login-view" class="card login-card">
+      <h2>請輸入學號開始刷題</h2>
+      <p class="subtitle">系統會依學號自動記錄你的答對、答錯次數與錯題本，方便隨時針對錯題重新製卷練習。</p>
+      <form id="login-form" class="login-form">
+        <input
+          type="text"
+          id="student-id-input"
+          placeholder="例如：113001"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-primary">進入系統</button>
+      </form>
+    </section>
+
+    <!-- 2. 主控台畫面 -->
+    <section id="dashboard-view" class="hidden">
+      <div class="card stats-card">
+        <h2>學習統計</h2>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">累計作答</div>
+          </div>
+          <div class="stat-item stat-correct">
+            <div class="stat-value" id="stat-correct">0</div>
+            <div class="stat-label">累計答對</div>
+          </div>
+          <div class="stat-item stat-wrong">
+            <div class="stat-value" id="stat-wrong">0</div>
+            <div class="stat-label">累計答錯</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stat-accuracy">0%</div>
+            <div class="stat-label">正確率</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modes-grid">
+        <div class="card mode-card">
+          <h3>隨機刷題</h3>
+          <p>從全部 281 題中隨機抽出 <strong>20 題</strong>進行練習，即時批改並記錄錯題。</p>
+          <button id="start-random-btn" class="btn btn-primary btn-block">開始刷題（20 題）</button>
+        </div>
+
+        <div class="card mode-card">
+          <h3>錯題重刷</h3>
+          <p>針對你答錯過的題目重新製卷（每次最多 <strong>20 題</strong>），答對後自動移出錯題本。</p>
+          <div class="wrong-count-info">目前錯題數：<strong id="wrong-bank-count">0</strong> 題</div>
+          <button id="start-wrong-btn" class="btn btn-accent btn-block">錯題重刷</button>
+        </div>
+      </div>
+
+      <div class="card history-actions">
+        <button id="reset-record-btn" class="btn btn-danger-outline btn-sm">清除此學號紀錄</button>
+      </div>
+    </section>
+
+    <!-- 3. 作答畫面 -->
+    <section id="quiz-view" class="hidden">
+      <div class="quiz-topbar">
+        <span id="quiz-mode-label" class="mode-tag">隨機刷題</span>
+        <span id="quiz-progress" class="progress-text">第 1 / 20 題</span>
+        <button id="quit-quiz-btn" class="btn btn-ghost btn-sm">結束返回</button>
+      </div>
+      <div class="progress-bar-wrap">
+        <div id="quiz-progress-bar" class="progress-bar-fill"></div>
+      </div>
+
+      <div class="card question-card">
+        <div class="question-meta">題號 #<span id="question-id"></span></div>
+        <div id="question-content" class="question-content"></div>
+        <div id="options-list" class="options-list"></div>
+
+        <div id="feedback-box" class="feedback-box hidden">
+          <div id="feedback-text" class="feedback-text"></div>
+          <button id="next-question-btn" class="btn btn-primary">下一題</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 結算畫面 -->
+    <section id="result-view" class="hidden">
+      <div class="card result-card">
+        <h2>本次測驗完成！</h2>
+        <div class="result-score">
+          <span id="result-correct-count">0</span> / <span id="result-total-count">20</span> 題答對
+        </div>
+        <p id="result-summary" class="subtitle"></p>
+
+        <div class="result-actions">
+          <button id="retry-random-btn" class="btn btn-primary">再刷 20 題</button>
+          <button id="retry-wrong-btn" class="btn btn-accent">錯題重刷</button>
+          <button id="back-dashboard-btn" class="btn btn-ghost">返回主畫面</button>
+        </div>
+
+        <div id="session-wrong-list" class="session-wrong-list hidden">
+          <h3>本次答錯題目</h3>
+          <ul id="session-wrong-items"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data/questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
