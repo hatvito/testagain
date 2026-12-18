@@ -11,6 +11,7 @@ let sessionMode = 'random'; // 'random' | 'wrong'
 let currentIndex = 0;
 let sessionCorrect = 0;
 let sessionWrongItems = [];
+let currentDisplayMap = {}; // originalKey -> displayedKey ('A'|'B'|'C'|'D')
 
 // DOM Elements
 const studentBar = document.getElementById('student-bar');
@@ -198,12 +199,18 @@ function renderQuestion() {
   feedbackBox.classList.add('hidden');
   optionsListEl.innerHTML = '';
 
-  ['A', 'B', 'C', 'D'].forEach((key) => {
+  const displayKeys = ['A', 'B', 'C', 'D'];
+  const shuffledOrigKeys = shuffle(displayKeys);
+  currentDisplayMap = {};
+
+  shuffledOrigKeys.forEach((origKey, idx) => {
+    const dispKey = displayKeys[idx];
+    currentDisplayMap[origKey] = dispKey;
     const btn = document.createElement('button');
     btn.className = 'option-btn';
-    btn.dataset.key = key;
-    btn.innerHTML = `<span class="option-key">(${key})</span><span>${formatRichText(q.options[key] || '')}</span>`;
-    btn.addEventListener('click', () => handleAnswer(key));
+    btn.dataset.key = origKey;
+    btn.innerHTML = `<span class="option-key">(${dispKey})</span><span>${formatRichText(q.options[origKey] || '')}</span>`;
+    btn.addEventListener('click', () => handleAnswer(origKey));
     optionsListEl.appendChild(btn);
   });
 
@@ -250,11 +257,12 @@ function handleAnswer(selectedKey) {
   saveProfile();
 
   // Show feedback
+  const dispAnswer = currentDisplayMap[q.answer] || q.answer;
   feedbackBox.classList.remove('hidden');
   feedbackText.className = `feedback-text ${isCorrect ? 'is-correct' : 'is-wrong'}`;
   feedbackText.textContent = isCorrect
     ? '答對了！'
-    : `答錯了，正確答案是 (${q.answer})`;
+    : `答錯了，正確答案是 (${dispAnswer})`;
 }
 
 function showResult() {
